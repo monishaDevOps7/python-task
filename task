@@ -1,0 +1,125 @@
+from abc import ABC, abstractmethod
+from functools import reduce
+
+
+# Abstraction
+
+class AbstractUser(ABC):
+    @abstractmethod
+    def get_details(self):
+        pass
+
+
+
+# Base Class
+
+class User(AbstractUser):
+    def __init__(self, name, id):
+        self.name = name
+        self.id = id
+
+
+# Student Class
+
+class Student(User):
+    def __init__(self, name, id, dept, fees):
+        super().__init__(name, id)
+        self.dept = dept
+        self.fees = int(fees)
+
+    def get_details(self):
+        return f"Student: {self.name}, ID: {self.id}, Dept: {self.dept}, Fees: {self.fees}"
+
+
+# Faculty Class
+
+class Faculty(User):
+    def __init__(self, name, id, salary):
+        super().__init__(name, id)
+        self.salary = int(salary)
+
+    def get_details(self):
+        return f"Faculty: {self.name}, ID: {self.id}, Salary: {self.salary}"
+
+
+
+# Temp Faculty
+
+class TempFaculty(Faculty):
+    def __init__(self, name, id, salary, duration):
+        super().__init__(name, id, salary)
+        self.duration = duration
+
+    def get_details(self):
+        return f"Temp Faculty: {self.name}, ID: {self.id}, Salary: {self.salary}, Duration: {self.duration}"
+
+
+
+# Sample Data
+
+students = [
+    Student("Arun", 1, "CSE", 60000),
+    Student("Bala", 2, "IT", 45000),
+    Student("Charan", 3, "ECE", 70000)
+]
+
+faculty = [
+    Faculty("David", 101, 40000),
+    Faculty("Eshan", 102, 25000),
+    TempFaculty("Farhan", 103, 35000, "6 months")
+]
+
+
+
+# ALL DETAILS
+
+print("\n ALL DETAILS ")
+for user in students + faculty:
+    print(user.get_details())
+
+
+
+# SORTING
+
+students_sorted = sorted(students, key=lambda s: s.fees)
+faculty_sorted = sorted(faculty, key=lambda f: f.salary)
+
+print("\n SORTED STUDENTS (Fees) ")
+list(map(lambda s: print(s.get_details()), students_sorted))
+
+print("\n SORTED FACULTY (Salary) ")
+list(map(lambda f: print(f.get_details()), faculty_sorted))
+
+
+# FILTER
+
+high_fee_students = list(filter(lambda s: s.fees > 50000, students))
+high_salary_faculty = list(filter(lambda f: f.salary > 30000, faculty))
+
+print("\n HIGH FEE STUDENTS ")
+list(map(lambda s: print(s.get_details()), high_fee_students))
+
+print("\n HIGH SALARY FACULTY ")
+list(map(lambda f: print(f.get_details()), high_salary_faculty))
+
+
+
+# REDUCE (TOTAL)
+
+total_fees = reduce(lambda acc, s: acc + s.fees, students, 0)
+total_salary = reduce(lambda acc, f: acc + f.salary, faculty, 0)
+
+print("\n TOTAL ")
+print("Total Fees:", total_fees)
+print("Total Salary:", total_salary)
+
+
+# HIGHER ORDER FUNCTION
+
+def process_users(users, func):
+    return list(map(func, users))
+
+
+names = process_users(students, lambda s: s.name)
+print("\n STUDENT NAMES ")
+print(names)
